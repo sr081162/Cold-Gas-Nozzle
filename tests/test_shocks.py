@@ -1,6 +1,6 @@
 import pytest
 
-from solver.shocks import normal_shock
+from solver.shocks import normal_shock, regime_boundaries
 from solver.isentropic import P_ratio
 
 
@@ -38,3 +38,25 @@ def test_normal_shock_large_mach():
 
 def test_normal_shock_gamma():
     assert normal_shock(2.0, 1.67)["M2"] == pytest.approx(0.6073, rel=1e-3)
+
+def test_choking_nozzle_a():
+    assert regime_boundaries(1.6)["choking"] == pytest.approx(0.897, rel = 1e-3)
+
+def test_shock_at_exit_nozzle_a():
+    assert regime_boundaries(1.6)['shock_at_exit'] == pytest.approx(0.594, rel = 1e-3)
+
+def test_design_nozzle_a():
+    assert regime_boundaries(1.6)['design'] == pytest.approx(0.1413, rel = 1e-3)
+
+@pytest.mark.parametrize("ER", [1.2, 1.6, 3.5, 6])
+def test_boundaries_are_ordered(ER):
+    b = regime_boundaries(ER)
+    assert b["choking"] > b["shock_at_exit"] > b["design"]
+
+@pytest.mark.parametrize("gamma", [1.4, 1.67])
+def test_er_one_collapes_to_critical_ratio(gamma):
+    critical = (2 / (gamma + 1)) ** (gamma / (gamma - 1))
+    b = regime_boundaries(1.0, gamma)
+    assert b["choking"] == pytest.approx(critical, rel = 1e-6)
+    assert b["shock_at_exit"] == pytest.approx(critical, rel = 1e-6)
+    assert b["design"] == pytest.approx(critical, rel = 1e-6)
