@@ -1,8 +1,8 @@
 import pytest
 
-from solver.shocks import normal_shock, regime_boundaries
+from solver.shocks import normal_shock, regime_boundaries, classify_regime
 from solver.isentropic import P_ratio
-
+from solver.nozzle import p_abs_Pa
 
 def test_normal_shock_mach_2():
     expected = {"M2": 0.5774, "P2/P1": 4.5000, "Rho2/Rho1": 2.6667, "T2/T1": 1.6875, "P02/P01": 0.7209}
@@ -54,9 +54,22 @@ def test_boundaries_are_ordered(ER):
     assert b["choking"] > b["shock_at_exit"] > b["design"]
 
 @pytest.mark.parametrize("gamma", [1.4, 1.67])
-def test_er_one_collapes_to_critical_ratio(gamma):
+def test_er_one_collapses_to_critical_ratio(gamma):
     critical = (2 / (gamma + 1)) ** (gamma / (gamma - 1))
     b = regime_boundaries(1.0, gamma)
     assert b["choking"] == pytest.approx(critical, rel = 1e-6)
     assert b["shock_at_exit"] == pytest.approx(critical, rel = 1e-6)
     assert b["design"] == pytest.approx(critical, rel = 1e-6)
+
+@pytest.mark.parametrize("ratio, ER, expected",[
+    (0.1143, 1.6, "under_expanded"),
+    (0.1389, 1.6, "matched"),
+    (0.392,  1.6, "over_expanded"),
+    (0.75,   1.6, "shock_in_nozzle"),
+    (0.95,   1.6, "subsonic"),
+    (0.1389, 3.5, "over_expanded"),
+])
+def test_classify_regime(ratio, ER, expected):
+    pa = p_abs_Pa(0)
+    p0 = pa / ratio
+    assert classify_regime(p0, pa, ER) == expected

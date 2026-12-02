@@ -27,7 +27,20 @@ def regime_boundaries(ER, gamma = 1.4):
 
     return {"choking": choking, "shock_at_exit": shock_at_exit, "design": design}
     
-
+def classify_regime(p0, pa, ER, gamma = 1.4, tol = 0.05):
+    ratio = pa / p0
+    b = regime_boundaries(ER, gamma)
+    if ratio > b["choking"]: 
+        return "subsonic"
+    elif ratio > b["shock_at_exit"]:
+        return "shock_in_nozzle"
+    elif abs(ratio / b["design"] - 1) <= tol:
+        return "matched"
+    elif ratio > b["design"]:
+        return "over_expanded"
+    else: 
+        return "under_expanded"
+        
 
 
 if __name__ == "__main__":
