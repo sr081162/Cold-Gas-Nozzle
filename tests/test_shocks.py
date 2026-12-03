@@ -107,3 +107,11 @@ def test_shock_moves_towards_throat_as_pressure_rises():
     ratios = [0.65, 0.70, 0.75, 0.80, 0.85]
     locations = [shock_location(pa / r, pa, 1.6) for r in ratios]
     assert all(a > b for a, b in zip(locations, locations[1:]))
+
+@pytest.mark.parametrize("psig, ER, expected", [
+    (5, 1.6, 1.35),
+    (5, 3.5, 1.61),
+])
+def test_shock_location_low_pressure(psig, ER, expected):
+    pa = p_abs_Pa(0)
+    assert shock_location(p_abs_Pa(psig), pa, ER) == pytest.approx(expected, rel = 1e-2)

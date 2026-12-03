@@ -2,7 +2,7 @@ import sys
 
 from solver.nozzle import thrust_performance, exit_conditions, m_dot, circle_area_m2, p_abs_Pa
 from solver.reports import print_summary
-from solver.shocks import classify_regime, separation_point
+from solver.shocks import classify_regime, separation_point, shock_location
 
 # inputs
 p0_psig = 80
@@ -20,7 +20,7 @@ mfr = m_dot(p0, circle_area_m2(d_throat_mm), T0)   # or perf["mfr"] if yours ret
 pa = p_abs_Pa(0)
 regime = classify_regime(p0, pa, ER)
 sep = separation_point(p0, pa, ER)
-
+loc = shock_location(p0, pa, ER) if regime == "shock_in_nozzle" else None
 
 # report
-print_summary(p0_psig, T0, d_throat_mm, ER, exit_state, perf, mfr, pa, regime, sep)
+print_summary(p0_psig, T0, d_throat_mm, ER, exit_state, perf, mfr, pa, regime, sep, loc)
