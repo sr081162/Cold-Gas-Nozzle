@@ -1,7 +1,7 @@
 import numpy as np
 from solver.isentropic import P_ratio, mach_from_area 
 from solver.nozzle import p_abs_Pa
-
+from scipy.optimize import brentq
 
 def normal_shock(M_1, gamma = 1.4):
     if M_1 < 1:
@@ -54,6 +54,22 @@ def separation_point(p0, pa, ER, gamma = 1.4, n = 500, criterion = 0.4):
         return None
     return AR[below[0]]
 
+def shock_location(p0, pa, ER, gamma = 1.4):
+    regime = classify_regime(p0, pa, ER, gamma)
+    if regime !="shock_in_nozzle":
+        raise ValueError(f"No shock in nozzle: regime is {regime}")
+    
+    ratio = pa / p0
+    
+    def residual(A_s):
+        M1 = mach_from_area(A_s, True, gamma)
+        shock = normal_shock(M1, gamma)
+        Ae_over_A2 = ER * shock["P02/P01"]
+        M_exit = mach_from_area(Ae_over_A2, False, gamma)
+        pe_over_p0 = shock["P02/P01"] * P_ratio(M_exit, gamma)
+        return pe_over_p0 - ratio
+    return brentq(residual, 1.0001, ER)
+
 
 
 if __name__ == "__main__":
@@ -63,3 +79,7 @@ if __name__ == "__main__":
     print(regime_boundaries(1.6))
     print(separation_point(p_abs_Pa(80), p_abs_Pa(0), 3.5))
     print(separation_point(p_abs_Pa(80), p_abs_Pa(0), 1.6))
+    pa = p_abs_Pa(0)
+    p0 = pa / 0.75
+    print(shock_location(p0, pa, 1.6))
+    print(shock_location(p0, pa, 3.5))

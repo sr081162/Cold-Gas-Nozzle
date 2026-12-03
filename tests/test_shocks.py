@@ -1,6 +1,6 @@
 import pytest
 
-from solver.shocks import normal_shock, regime_boundaries, classify_regime, separation_point
+from solver.shocks import normal_shock, regime_boundaries, classify_regime, separation_point, shock_location
 from solver.isentropic import P_ratio
 from solver.nozzle import p_abs_Pa
 
@@ -84,3 +84,26 @@ def test_classify_regime(ratio, ER, expected):
 def test_separation_point_values(psig, ER, expected):
     result = separation_point(p_abs_Pa(psig), p_abs_Pa(0), ER)
     assert result == pytest.approx(expected, rel = 1e-2)
+
+@pytest.mark.parametrize("ratio, ER, expected", [
+    (0.75, 1.6, 1.298),
+    (0.70, 1.6, 1.391),
+    (0.60, 3.5, 1.990),
+    (0.90, 3.5, 1.194),
+])
+def test_shock_location_values(ratio, ER, expected):
+    pa = p_abs_Pa(0)
+    p0 = pa / ratio
+    assert shock_location(p0, pa, ER) == pytest.approx(expected, rel = 1e-3)
+
+@pytest.mark.parametrize("ratio", [0.139, 0.95])
+def test_shock_location_wrong_regime_raises(ratio):
+    pa = p_abs_Pa(0)
+    with pytest.raises(ValueError):
+        shock_location(pa / ratio, pa, 1.6)
+
+def test_shock_moves_towards_throat_as_pressure_rises():
+    pa = p_abs_Pa(0)
+    ratios = [0.65, 0.70, 0.75, 0.80, 0.85]
+    locations = [shock_location(pa / r, pa, 1.6) for r in ratios]
+    assert all(a > b for a, b in zip(locations, locations[1:]))
