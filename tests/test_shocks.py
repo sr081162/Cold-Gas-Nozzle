@@ -1,6 +1,6 @@
 import pytest
 
-from solver.shocks import normal_shock, regime_boundaries, classify_regime
+from solver.shocks import normal_shock, regime_boundaries, classify_regime, separation_point
 from solver.isentropic import P_ratio
 from solver.nozzle import p_abs_Pa
 
@@ -73,3 +73,14 @@ def test_classify_regime(ratio, ER, expected):
     pa = p_abs_Pa(0)
     p0 = pa / ratio
     assert classify_regime(p0, pa, ER) == expected
+
+@pytest.mark.parametrize("psig, ER, expected", [
+    (10, 1.6, 1.274),
+    (20, 1.6, 1.516),
+    (80, 3.5, 2.721),
+    (100, 3.5, 3.064),
+    (10, 3.5, 1.274),
+])
+def test_separation_point_values(psig, ER, expected):
+    result = separation_point(p_abs_Pa(psig), p_abs_Pa(0), ER)
+    assert result == pytest.approx(expected, rel = 1e-2)

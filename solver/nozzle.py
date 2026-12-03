@@ -1,6 +1,5 @@
 from solver.isentropic import mach_from_area, T_ratio, P_ratio
 import numpy as np
-import matplotlib.pyplot as plt
 gamma = 1.4
 G0 = 9.80665
 
@@ -71,31 +70,4 @@ if __name__ == "__main__":
     for name, value in perf.items():
         print(f"{name}: {value:.4g}")
 
-    plt.figure()
-    plt.plot(psig, F_data["A"], label = "Nozzle A, ER = 1.6")
-    plt.legend()
-    plt.xlabel("Supply Pressure (psig)")
-    plt.ylabel("Thrust (N)")
-    plt.title("Thrust vs. Pressure")
-    plt.grid(True)
-    plt.plot(psig, F_data["B"], label = "Nozzle B, ER = 3.5")
-    plt.legend()
-    plt.axvline(26, linestyle="--", color = "black", label = "B valid above this (approx.)")
-    plt.axvspan(10, 26, color = "gray")
-    plt.savefig("plots/thrust_sweep.png")
-
-    plt.figure()
-    plt.plot(psig, Isp_data["A"], label = "Nozzle A, ER = 1.6")
-    plt.legend()
-    plt.xlabel("Supply Pressure (psig)")
-    plt.ylabel("Specific Impulse (s)")
-    plt.title("Specific Impulse vs. Pressure")
-    plt.grid(True)
-    plt.plot(psig, Isp_data["B"], label = "Nozzle B, ER = 3.5")
-    plt.legend()
-    plt.axvspan(10, 24, alpha=0.15, color="gray", label="model unreliable")
-    plt.legend()
-    plt.text(60, -15, "Nozzle B: model invalid\n(flow separates, Step 3)", fontsize=9)
-    plt.savefig("plots/Isp_sweep.png")
-    plt.show()
     

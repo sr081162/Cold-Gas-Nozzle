@@ -1,6 +1,6 @@
 import numpy as np
 from solver.isentropic import P_ratio, mach_from_area 
-
+from solver.nozzle import p_abs_Pa
 
 
 def normal_shock(M_1, gamma = 1.4):
@@ -41,6 +41,19 @@ def classify_regime(p0, pa, ER, gamma = 1.4, tol = 0.05):
     else: 
         return "under_expanded"
         
+def separation_point(p0, pa, ER, gamma = 1.4, n = 500, criterion = 0.4):
+    if ER < 1:
+        raise ValueError("ER must be at least 1")
+    if pa <=0 or p0 <= 0:
+        raise ValueError("p0 and pa must be positive")
+    AR = np.linspace(1, ER, n)
+    M = np.array([mach_from_area(a, True, gamma) for a in AR])
+    p_wall = p0 * P_ratio(M, gamma)
+    below = np.where(p_wall < criterion * pa)[0]
+    if len(below) == 0:
+        return None
+    return AR[below[0]]
+
 
 
 if __name__ == "__main__":
@@ -48,3 +61,5 @@ if __name__ == "__main__":
     for name, value in result.items():
         print(f"{name}: {value:.4f}")
     print(regime_boundaries(1.6))
+    print(separation_point(p_abs_Pa(80), p_abs_Pa(0), 3.5))
+    print(separation_point(p_abs_Pa(80), p_abs_Pa(0), 1.6))

@@ -13,8 +13,8 @@ def flow_state(p_exit, p_ambient):
     return ratio, state
 
 
-def print_summary(p0_psig, T0, d_throat_mm, ER, exit_state, perf, mfr, p_ambient):
-    ratio, state = flow_state(exit_state["P_exit"], p_ambient)
+def print_summary(p0_psig, T0, d_throat_mm, ER, exit_state, perf, mfr, p_ambient, regime, sep):
+    ratio = exit_state["P_exit"] / p_ambient
     rows = [
         ("Chamber pressure", f"{p0_psig:.0f} psig"),
         ("Chamber temp", f"{T0:.0f} K"),
@@ -28,7 +28,9 @@ def print_summary(p0_psig, T0, d_throat_mm, ER, exit_state, perf, mfr, p_ambient
         ("Thrust", f"{perf['F']:.2f} N"),
         ("Isp", f"{perf['Isp']:.1f} s"),
         ("Thrust coefficient", f"{perf['Cf']:.3f}"),
-        ("Flow state", f"{state} (pe/pa = {ratio:.2f})"),
+        ("Flow regime", regime),
+        ("Exit pressure / ambient ", f"{ratio:.2f}"),
+        ("Separation", "none" if sep is None else f"at A/A* = {sep:.2f}")
     ]
     for label, value in rows:
-        print(f"{label:<20}{value}")
+        print(f"{label:<26}{value}")
