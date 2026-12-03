@@ -74,7 +74,7 @@ Separation                at A/A* = 2.72
 
 *Isp vs. supply pressure for two nozzles (ER = 1.6 and 3.5), N₂ at 293 K, 3 mm throat. Dashed lines mark where separation is predicted and the attached-flow model is invalid.*
 
-![Thrust vs. supply pressure](plot/thrust_sweep.png)
+![Thrust vs. supply pressure](plots/thrust_sweep.png)
 
 *Thrust vs. supply pressure for two nozzles (ER = 1.6 and 3.5), N₂ at 293 K, 3 mm throat. Thrust rises roughly linearly with pressure because choked mass flow scales with p₀. Nozzle B produces less thrust at every pressure because it's over-expanded across the sweep. Dashed lines mark where separation is predicted and the attached-flow model is invalid.*
 
