@@ -8,7 +8,6 @@ from solver.shocks import classify_regime, separation_point, shock_location
 p0_psig = 80
 T0 = 293          # K
 d_throat_mm = 3.0
-ER = 3.5
 ER = float(sys.argv[1]) if len(sys.argv) > 1 else 1.6
 
 

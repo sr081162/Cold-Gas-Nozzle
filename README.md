@@ -11,6 +11,7 @@ Python solver for a cold-gas converging-diverging nozzle. Computes isentropic fl
 - Regime boundaries (choking, shock-at-exit, and design pressure ratios) for a given area ratio
 - Flow regime classification (subsonic, shock in nozzle, over-expanded, matched, under-expanded)
 - Flow separation estimate using the Summerfield criterion (wall pressure < 0.4 × ambient)
+- Normal shock location in the diverging section (as an area ratio A/A*) for a given back pressure when the flow is in the shock-in-nozzle regime
 
 ## Assumptions
 
@@ -26,7 +27,9 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Inputs: chamber pressure, chamber temperature, throat diameter, area ratio, ambient pressure.
+```
+Edit the inputs at the top of main.py. Ambient pressure defaults to 12.9 psia (Las Cruces, NM)
+```
 
 ## Example output
 
@@ -60,7 +63,7 @@ Exit pressure             23.6 kPa
 Exit temperature          114 K
 Exit velocity             610 m/s
 Mass flow                 10.51 g/s
-Thrust                    4.68 N 
+Thrust                    4.68 N
 Isp                       45.4 s
 Thrust coefficient        1.034
 Flow regime               over_expanded
@@ -68,7 +71,29 @@ Exit pressure / ambient   0.27
 Separation                at A/A* = 2.72
 ```
 
-(Thrust shown assumes attached flow, which does not hold here since separation is predicted.)
+Thrust shown assumes attached flow, which does not hold here since separation is predicted.
+
+**Nozzle B** (ER = 3.5, 20 psig, 3 mm throat, N₂ at 293 K)
+```
+Chamber pressure          20 psig
+Chamber temp              293 K
+Throat diameter           3.0 mm
+Area ratio                3.50
+Exit Mach                 2.80
+Exit pressure             8.4 kPa
+Exit temperature          114 K
+Exit velocity             610 m/s
+Mass flow                 3.72 g/s
+Thrust                    0.24 N
+Isp                       6.5 s
+Thrust coefficient        0.148
+Flow regime               shock_in_nozzle
+Exit pressure / ambient   0.09
+Separation                at A/A* = 1.52
+Shock location            at A/A* = 3.04
+```
+
+At this pressure the attached-flow model places a normal shock inside the diverging section (A/A* = 3.04), so the flow leaves the exit subsonic. However, the separation estimate predicts the flow detaches earlier, at A/A* = 1.52, so the idealized shock position is not physical. Exit Mach, exit pressure, thrust, and Isp in this block come from the fully supersonic isentropic model and do not apply when a shock is inside the nozzle.
 
 ![Specific impulse vs. supply pressure](plots/Isp_sweep.png)
 
@@ -87,13 +112,14 @@ Separation                at A/A* = 2.72
 - [ ] Mass flow rate and thrust compared against a textbook worked example
 - [x] Regime boundaries checked against textbook values and the critical pressure ratio at ER = 1
 - [x] Separation point checked against the analytical inversion of the isentropic pressure relation
+- [x] Shock location tested against reference values, expected trends, and regime guards
 - [ ] Comparison against CFD results (planned)
 - [ ] Comparison against measured data from a manufactured nozzle (planned)
 
 ## Roadmap
 
 - [x] Solver
-- [ ] Shock-location solver (shock inside the nozzle)
+- [x] Shock-location solver (shock inside the nozzle)
 - [ ] Method of Characteristics contour design
 - [ ] CAD model of nozzle
 - [ ] CFD comparison
